@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cardápio Semanal</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: #f5f5f5;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 34px;
+            margin-bottom: 40px;
+        }
+
+        /* BOTÕES – PADRÃO GLOBAL */
+        button {
+            display: block;
+            width: 270px;
+            margin: 14px auto;
+            padding: 15px;
+            background: #ffffff;
+            color: #111;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #c9a24d, #e6c36a);
+            color: #0f0f0f;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(201,162,77,0.45);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🍽️ Cardápio Semanal</h1>
+
+    <button onclick="window.location.href='lancamento.html'">
+        ➕ Lançar Cardápio
+    </button>
+
+    <button onclick="window.location.href='historico.html'">
+        📁 Cardápios Anteriores
+    </button>
+
+    <button onclick="window.location.href='configurar.html'">
+        ⚙️ Configurar Cardápio
+    </button>
+
+    <button onclick="window.location.href='itens.html'">
+        🧾 Itens por Categoria
+    </button>
+
+    <button onclick="window.location.href='visualizar.html'">
+        👁️ Visualizar / Imprimir
+    </button>
+
+</body>
+</html>

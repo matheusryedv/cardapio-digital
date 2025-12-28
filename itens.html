@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Itens por Categoria</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: #f5f5f5;
+            padding: 30px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 30px;
+        }
+
+        .topo {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        /* BOTÕES – PADRÃO GLOBAL */
+        button {
+            background: #ffffff;
+            color: #111;
+            padding: 12px 22px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #c9a24d, #e6c36a);
+            color: #0f0f0f;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #151515;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr auto;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        select, input {
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .lista h3 {
+            margin-top: 25px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 6px;
+        }
+
+        .item {
+            background: #1f1f1f;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topo">
+        <button onclick="history.back()">🔙 Voltar</button>
+        <button onclick="window.location.href='index.html'">🏠 Home</button>
+    </div>
+
+    <h1>🧾 Itens por Categoria</h1>
+
+    <div class="container">
+
+        <!-- FORMULÁRIO ALINHADO -->
+        <div class="formulario">
+            <select id="categoria">
+                <option>Carne</option>
+                <option>Arroz</option>
+                <option>Feijão</option>
+                <option>Massa</option>
+                <option>Verdura</option>
+                <option>Farofa</option>
+                <option>Salada</option>
+                <option>Fritura</option>
+                <option>Sobremesa</option>
+                <option>Opção</option>
+            </select>
+
+            <input id="item" placeholder="Ex: Frango grelhado">
+
+            <button onclick="adicionar()">Adicionar</button>
+        </div>
+
+        <!-- LISTA -->
+        <div class="lista" id="lista"></div>
+
+    </div>
+
+    <script>
+        let itens = JSON.parse(localStorage.getItem("itensCategoria")) || {};
+        const lista = document.getElementById("lista");
+
+        function adicionar() {
+            const categoria = document.getElementById("categoria").value;
+            const nome = document.getElementById("item").value.trim();
+
+            if (!nome) {
+                alert("Digite o nome do item.");
+                return;
+            }
+
+            if (!itens[categoria]) {
+                itens[categoria] = [];
+            }
+
+            itens[categoria].push(nome);
+            localStorage.setItem("itensCategoria", JSON.stringify(itens));
+            document.getElementById("item").value = "";
+            renderizar();
+        }
+
+        function renderizar() {
+            lista.innerHTML = "";
+
+            Object.keys(itens).forEach(cat => {
+                const titulo = document.createElement("h3");
+                titulo.innerText = cat;
+                lista.appendChild(titulo);
+
+                itens[cat].forEach((nome, index) => {
+                    const div = document.createElement("div");
+                    div.className = "item";
+
+                    div.innerHTML = `
+                        <span>${nome}</span>
+                        <button onclick="remover('${cat}', ${index})">Excluir</button>
+                    `;
+
+                    lista.appendChild(div);
+                });
+            });
+        }
+
+        function remover(cat, index) {
+            if (!confirm("Deseja excluir este item?")) return;
+            itens[cat].splice(index, 1);
+            localStorage.setItem("itensCategoria", JSON.stringify(itens));
+            renderizar();
+        }
+
+        renderizar();
+    </script>
+
+</body>
+</html>

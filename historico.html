@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cardápios Anteriores</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: #f5f5f5;
+            padding: 30px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 30px;
+        }
+
+        .topo {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        /* BOTÕES – PADRÃO GLOBAL */
+        button {
+            background: #ffffff;
+            color: #111;
+            padding: 12px 22px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #c9a24d, #e6c36a);
+            color: #0f0f0f;
+        }
+
+        .acoes {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .lista {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .item {
+            background: #151515;
+            padding: 18px 20px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            transition: 0.2s;
+        }
+
+        .item:hover {
+            background: #1f1f1f;
+        }
+
+        .item strong {
+            font-size: 16px;
+        }
+
+        /* CHECKBOX */
+        .item input {
+            margin-right: 10px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topo">
+        <button onclick="history.back()">🔙 Voltar</button>
+        <button onclick="window.location.href='index.html'">🏠 Home</button>
+    </div>
+
+    <h1>📁 Cardápios Anteriores</h1>
+
+    <div class="acoes">
+        <button onclick="toggleExcluir()">🗑️ Excluir</button>
+    </div>
+
+    <div class="lista" id="lista"></div>
+
+    <script>
+        let historico = JSON.parse(localStorage.getItem("historicoCardapio")) || [];
+        let modoExcluir = false;
+        let selecionados = [];
+
+        const lista = document.getElementById("lista");
+
+        function renderizar() {
+            lista.innerHTML = "";
+
+            if (historico.length === 0) {
+                lista.innerHTML = "<p style='text-align:center'>Nenhum cardápio salvo.</p>";
+                return;
+            }
+
+            historico.forEach((item, index) => {
+                const div = document.createElement("div");
+                div.className = "item";
+
+                const data = new Date(item.data).toLocaleDateString("pt-BR");
+
+                if (modoExcluir) {
+                    div.innerHTML = `
+                        <input type="checkbox" value="${index}">
+                        <strong>Cardápio de ${data}</strong>
+                    `;
+                } else {
+                    div.innerHTML = `<strong>Cardápio de ${data}</strong>`;
+                    div.onclick = () => {
+                        localStorage.setItem("historicoSelecionado", JSON.stringify(item));
+                        window.location.href = "visualizar.html";
+                    };
+                }
+
+                lista.appendChild(div);
+            });
+        }
+
+       function toggleExcluir() {
+    if (!modoExcluir) {
+        modoExcluir = true;
+        renderizar();
+        return;
+    }
+
+    const checks = document.querySelectorAll(".item input:checked");
+    if (checks.length === 0) {
+        alert("Selecione pelo menos um cardápio.");
+        return;
+    }
+
+    const quantidade = checks.length;
+
+    const confirmar = confirm(
+        `⚠️ Tem certeza que deseja apagar ${quantidade} cardápio(s)?\n\nEssa ação não poderá ser desfeita.`
+    );
+
+    if (!confirmar) return;
+
+    const indices = Array.from(checks).map(c => parseInt(c.value));
+    indices.sort((a,b)=>b-a).forEach(i => historico.splice(i,1));
+
+    localStorage.setItem("historicoCardapio", JSON.stringify(historico));
+    modoExcluir = false;
+    renderizar();
+}
+
+
+        renderizar();
+    </script>
+
+</body>
+</html>

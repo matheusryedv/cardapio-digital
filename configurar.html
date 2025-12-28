@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Configurar Cardápio</title>
+
+<style>
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background-color: #0f0f0f;
+        color: #f5f5f5;
+        padding: 30px 20px;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 30px;
+    }
+
+    .topo {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 25px;
+    }
+
+    button {
+        background: #ffffff;
+        color: #111;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: none;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.25s;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+
+    button:hover {
+        background: linear-gradient(135deg, #c9a24d, #e6c36a);
+        color: #0f0f0f;
+    }
+
+    .container {
+        max-width: 700px;
+        margin: 0 auto;
+        background: #151515;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+
+    .add {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    input {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        font-size: 14px;
+    }
+
+    .categoria {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #1f1f1f;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        cursor: grab;
+    }
+
+    .categoria.dragging {
+        opacity: 0.5;
+    }
+
+    .handle {
+        cursor: grab;
+        font-size: 18px;
+    }
+
+    .nome {
+        flex: 1;
+        font-weight: 600;
+    }
+
+    .acoes {
+        display: flex;
+        gap: 8px;
+    }
+
+    .acoes button {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="topo">
+    <button onclick="history.back()">🔙 Voltar</button>
+    <button onclick="window.location.href='index.html'">🏠 Home</button>
+</div>
+
+<h1>⚙️ Configurar Cardápio</h1>
+
+<div class="container">
+
+    <!-- ADICIONAR -->
+    <div class="add">
+        <input id="novaCategoria" placeholder="Nome da nova categoria">
+        <button onclick="adicionar()">Adicionar</button>
+    </div>
+
+    <!-- LISTA -->
+    <div id="lista"></div>
+
+</div>
+
+<script>
+    let categorias = JSON.parse(localStorage.getItem("categoriasConfig")) || [
+        { nome: "Carne 1", ativa: true },
+        { nome: "Carne 2", ativa: true },
+        { nome: "Opção", ativa: true },
+        { nome: "Verdura", ativa: true },
+        { nome: "Massa", ativa: true },
+        { nome: "Farofa", ativa: true },
+        { nome: "Salada", ativa: true },
+        { nome: "Arroz", ativa: true },
+        { nome: "Feijão", ativa: true },
+        { nome: "Fritura", ativa: true },
+        { nome: "Sobremesa", ativa: true }
+    ];
+
+    const lista = document.getElementById("lista");
+    let dragIndex = null;
+
+    function salvar() {
+        localStorage.setItem("categoriasConfig", JSON.stringify(categorias));
+    }
+
+    function renderizar() {
+        lista.innerHTML = "";
+
+        categorias.forEach((cat, index) => {
+            const div = document.createElement("div");
+            div.className = "categoria";
+            div.draggable = true;
+
+            div.innerHTML = `
+                <span class="handle">☰</span>
+                <span class="nome">${cat.nome}</span>
+                <div class="acoes">
+                    <button onclick="toggle(${index})">${cat.ativa ? "Desativar" : "Ativar"}</button>
+                    <button onclick="excluir(${index})">🗑️</button>
+                </div>
+            `;
+
+            div.addEventListener("dragstart", () => {
+                dragIndex = index;
+                div.classList.add("dragging");
+            });
+
+            div.addEventListener("dragend", () => {
+                div.classList.remove("dragging");
+                dragIndex = null;
+                salvar();
+            });
+
+            div.addEventListener("dragover", e => e.preventDefault());
+
+            div.addEventListener("drop", () => {
+                if (dragIndex === null || dragIndex === index) return;
+                const temp = categorias[dragIndex];
+                categorias.splice(dragIndex, 1);
+                categorias.splice(index, 0, temp);
+                renderizar();
+            });
+
+            lista.appendChild(div);
+        });
+    }
+
+    function adicionar() {
+        const nome = document.getElementById("novaCategoria").value.trim();
+        if (!nome) return alert("Digite um nome.");
+
+        categorias.push({ nome, ativa: true });
+        document.getElementById("novaCategoria").value = "";
+        salvar();
+        renderizar();
+    }
+
+    function excluir(index) {
+        if (!confirm("Deseja apagar esta categoria?")) return;
+        categorias.splice(index, 1);
+        salvar();
+        renderizar();
+    }
+
+    function toggle(index) {
+        categorias[index].ativa = !categorias[index].ativa;
+        salvar();
+        renderizar();
+    }
+
+    renderizar();
+</script>
+
+</body>
+</html>
